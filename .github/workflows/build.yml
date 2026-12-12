@@ -59,7 +59,7 @@ jobs:
               <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
               <uses-permission android:name="android.permission.VIBRATE"/>
               <application
-                  android:label="Xe Điều Khiển"
+                  android:label="DUC ANH CAR"
                   android:icon="@drawable/ic_launcher"
                   android:usesCleartextTraffic="true"
                   android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
@@ -133,7 +133,26 @@ jobs:
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                   web = new WebView(this);
                   web.setBackgroundColor(Color.parseColor("#070b13"));
-                  setContentView(web);
+                  final float dn = getResources().getDisplayMetrics().density;
+                  android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+                  root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+                  android.widget.TextView rl = new android.widget.TextView(this);
+                  rl.setText("\u27F3");
+                  rl.setTextColor(Color.WHITE);
+                  rl.setTextSize(20);
+                  rl.setGravity(android.view.Gravity.CENTER);
+                  android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+                  gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                  gd.setColor(Color.parseColor("#99122A44"));
+                  gd.setStroke((int) dn, Color.parseColor("#29C7FF"));
+                  rl.setBackground(gd);
+                  int sz = (int) (36 * dn);
+                  android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(sz, sz);
+                  lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+                  lp.setMargins((int) (6 * dn), (int) (5 * dn), 0, 0);
+                  rl.setOnClickListener(v -> { showingError = false; web.loadUrl(URL); });
+                  root.addView(rl, lp);
+                  setContentView(root);
                   immersive();
 
                   WebSettings s = web.getSettings();
@@ -156,6 +175,20 @@ jobs:
                       }
                       @Override public void onPageFinished(WebView v, String url) {
                           if (url != null && url.startsWith(URL)) showingError = false;
+                      }
+                  });
+
+                  web.setWebChromeClient(new android.webkit.WebChromeClient() {
+                      @Override public boolean onJsAlert(WebView v, String url, String msg, final android.webkit.JsResult r) {
+                          new android.app.AlertDialog.Builder(MainActivity.this).setMessage(msg).setCancelable(false)
+                              .setPositiveButton("OK", (d, w) -> { r.confirm(); immersive(); }).show();
+                          return true;
+                      }
+                      @Override public boolean onJsConfirm(WebView v, String url, String msg, final android.webkit.JsResult r) {
+                          new android.app.AlertDialog.Builder(MainActivity.this).setMessage(msg).setCancelable(false)
+                              .setPositiveButton("OK", (d, w) -> { r.confirm(); immersive(); })
+                              .setNegativeButton("Hủy", (d, w) -> { r.cancel(); immersive(); }).show();
+                          return true;
                       }
                   });
 
