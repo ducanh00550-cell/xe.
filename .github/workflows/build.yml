@@ -195,10 +195,6 @@ jobs:
           }
 
           EOF_FILE
-      - name: Cai SDK
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - name: Build
         working-directory: XeDieuKhien
         run: gradle assembleDebug --no-daemon
